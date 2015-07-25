@@ -32,7 +32,7 @@ The new controller framework has 2 major components:
 ### Inter Modular Communication
 In many cases, a CM might need data/services from another CM. In such cases, the CMs need a way to communicate with each other. The objective of IMC, within the context of the IPOP controller system, is to facilitate in a structured and coordinated fashion, the processing of operations or requests that require action within more than a single module.
 
-This communication is achieved with the help of an ADT called **Controller Brokered Task (CBT)**. A CM creates a CBT whenever it needs data/service from another module. A CBT completely defines the task that the recipient CM is to perform. Structure of the CBT is as follows:
+This communication is achieved with the help of an ADT (Abstract Data Type) called **Controller Brokered Task (CBT)**. A CM creates a CBT whenever it needs data/service from another module. A CBT completely defines the task that the recipient CM is to perform. Structure of the CBT is as follows:
 
 * Unique ID
 * Initiator
