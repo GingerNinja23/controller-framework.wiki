@@ -143,7 +143,7 @@ cbt.data should be equal to the UID of the node to be deleted. Response CBT is n
 
   * 'RESOLVE': This CBT is generated when a CM requires the IP address of a node with a given UID. cbt.data should be equal to the UID of the node, whose IP address is requested. Response CBT with action 'RESOLVE_RESP' is sent to the source CM. cbt.data is the IP address of the node in the response CBT.
 
-  * 'REVERESE_RESOLVE': This CBT is generated when a CM requires the UID of a node, with a given IP address. cbt.data should be equal to the node's IP address. Response CBT with action 'REVERSE_RESOLVE_RESP' is sent back to the CM. cbt.data is the UID of the node in the response CBT.
+  * 'REVERSE_RESOLVE': This CBT is generated when a CM requires the UID of a node, with a given IP address. cbt.data should be equal to the node's IP address. Response CBT with action 'REVERSE_RESOLVE_RESP' is sent back to the CM. cbt.data is the UID of the node in the response CBT.
 
 * **LinkManager**: LinkManager is responsible for creating and trimming connections.   BaseTopologyManager decides the policies for creating/trimming links and leverages the LinkManager CM to   create/trim a Tincan link with another node. Supported CBT actions:
 
@@ -176,7 +176,7 @@ The state of local node is received as a Tincan notification, which will be disp
   
   * 'STORE_PEER_STATE': This CBT is generated when the peer state has to be stored in the controller. cbt.data is a JSON object containing information about the peer state. Response CBT is not sent to the source CM in this case.
 
-  * 'QUERY_PEER_STATE': This CBT is generated when a CM needs to know the state of a peer. cbt.data contains the UID of the peer. Response cbt with action 'QUERY_PEER_STATE_RESP' is sent to the source CM. cbt.data is the JSON object of the peer state in the response CBT.
+  * 'QUERY_PEER_STATE': This CBT is generated when a CM needs to know the state of a particular peer. cbt.data contains the UID of the peer. Response cbt with action 'QUERY_PEER_STATE_RESP' is sent to the source CM. cbt.data is the JSON object of the peer state in the response CBT.
 
   * 'QUERY_PEER_LIST': This CBT is generated when a CM requires the list of peers. Response cbt with action 'QUERY_PEER_LIST_RESP' is sent to the source CM. cbt.data is the list of peers in the response CBT.
 
@@ -185,6 +185,10 @@ The state of local node is received as a Tincan notification, which will be disp
   * 'DELETE_CONN_STAT': This CBT is generated when the connection status of a particular peer has to be deleted. cbt.data contains the UID of the peer. Response CBT is not sent to the source CM in this case.
 
   * 'STORE_CONN_STAT': This CBT is generated when the connection status of a particular peer has to be stored. cbt.data is a dict with keys: 'uid' and 'status'. Response CBT is not sent to the source CM in this case.
+
+  * 'QUERY_IDLE_PEER_LIST': This CBT is generated when a CM requires the state of all the idle peers. Response cbt with action 'QUERY_IDLE_PEER_LIST_RESP' is sent to the source CM. In the response CBT, cbt.data is a dict containing the state of all the idle peers.
+
+  * 'STORE_IDLE_PEER_STATE': This CBT is generated in the case of on-demand-connection, when the peer node is idle. cbt.data is a dict with keys: 'uid' and 'idle_peer_state'
 
 * **Logger**: This CM facilitates and co-ordinate module logging. A CM can send a message to the Logger CM if it needs anything to be logged. Supported CBT actions:
 
@@ -223,7 +227,7 @@ It can be done through an additional configuration file that can be loaded with 
         }
     ]
     ```
-    AddressMapper CM maintains a mapping of UID to IP address of the nodes, whose IP addresses are specified in the configuration file as shown abobe. The mappings are stored in the dict ip_map where the keys are UIDs and values are the IP addresses of the corresponding nodes. Supported CBT actions:
+    AddressMapper CM maintains a mapping of UID to IP address of the nodes, whose IP addresses are specified in the configuration file as shown above. The mappings are stored in the dict ip_map where the keys are UIDs and values are the IP addresses of the corresponding nodes. Supported CBT actions:
 
       * 'ADD_MAPPING': This CBT is generated when an UID-to-IP mapping has to be added.
     cbt.data should be a dict with keys 'uid' and 'ip'. Response CBT is not sent to the source CM in this case.
@@ -232,8 +236,6 @@ It can be done through an additional configuration file that can be loaded with 
 cbt.data should be equal to the UID of the node to be deleted. Response CBT is not sent to the source CM in this case.
 
       * 'RESOLVE': This CBT is generated when a CM requires the IP address of a node with a given UID. cbt.data should be equal to the UID of the node, whose IP address is requested. Response CBT with action 'RESOLVE_RESP' is sent to the source CM. cbt.data is the IP address of the node in the response CBT.
-
-      * 'REVERESE_RESOLVE': This CBT is generated when a CM requires the UID of a node, with a given IP address. cbt.data should be equal to the node's IP address. Response CBT with action 'REVERSE_RESOLVE_RESP' is sent back to the CM. cbt.data is the UID of the node in the response CBT.
 
 * **LinkManager**: LinkManager is responsible for creating and trimming connections.   BaseTopologyManager decides the policies for creating/trimming links and leverages the LinkManager CM to   create/trim a Tincan link with another node. Supported CBT actions:
 
@@ -261,6 +263,43 @@ The state of local node is received as a Tincan notification, which will be disp
 * **TincanDispatcher**: TincanDispatcher receives Tincan packets from TincanListener, decodes them and dispatches to appropriate CM.
 
 * **BaseTopologyManager**: This CM is responsible for maintaining a desired base(eg. all-to-all, structured p2p etc) topology of the VPN. This CM describes the policies of maintaining Tincan Links and leverages the LinkManager module to create/trim links with other nodes. This CM handles the conn_stat, con_req, con_resp, send_msg notifications from IPOP-Tincan.
+
+* **Monitor**: This CM maintains the state of peer nodes.
+  
+  * 'PEER_STATE': This CBT is generated when the peer state has to be stored in the controller. cbt.data is a JSON object containing information about the peer state. Response CBT is not sent to the source CM in this case.
+
+  * 'QUERY_PEER_STATE': This CBT is generated when a CM needs to know the state of a particular peer. cbt.data contains the UID of the peer. Response cbt with action 'QUERY_PEER_STATE_RESP' is sent to the source CM. cbt.data is the JSON object of the peer state in the response CBT.
+
+  * 'QUERY_PEER_LIST': This CBT is generated when a CM requires the list of peers. Response cbt with action 'QUERY_PEER_LIST_RESP' is sent to the source CM. cbt.data is the list of peers in the response CBT.
+
+  * 'QUERY_CONN_STAT': This CBT is generated when a CM requires the connection status of a particular. cbt.data contains the UID of the peer. Response cbt with action 'QUERY_CONN_STAT_RESP' is sent to the source CM. cbt.data is the connection status of the peer in the response CBT.
+
+  * 'DELETE_CONN_STAT': This CBT is generated when the connection status of a particular peer has to be deleted. cbt.data contains the UID of the peer. Response CBT is not sent to the source CM in this case.
+
+  * 'STORE_CONN_STAT': This CBT is generated when the connection status of a particular peer has to be stored. cbt.data is a dict with keys: 'uid' and 'status'. Response CBT is not sent to the source CM in this case.
+
+* 'QUERY_IDLE_PEER_STATE': This CBT is generated when a CM requires the state of an idle peer. cbt.data is the uid of the idle peer whose state is requested/ Response cbt with action 'QUERY_IDLE_PEER_STATE_RESP' is sent to the source CM. cbt.data is the state of the requested idle peer in the response CBT.
+
+* 'STORE_IDLE_PEER_STATE': This CBT is generated in the case of on-demand-connection, when the peer node is idle. cbt.data is a dict with keys: 'uid' and 'idle_peer_state'
+
+* **Logger**: This CM facilitates and co-ordinate module logging. A CM can send a message to the Logger CM if it needs anything to be logged. Supported CBT actions:
+
+  * 'DEBUG': This CBT is generated when a CM needs to log with 'DEBUG' level
+
+  * 'INFO': This CBT is generated when a CM needs to log with 'INFO' level
+
+  * 'WARNING': This CBT is generated when a CM needs to log with 'WARNING' level
+
+  * 'ERROR': This CBT is generated when a CM needs to log with 'ERROR' level
+
+  * 'PKTDUMP': This CBT is generated when a CM needs to log with packet dump data.
+
+* **Watchdog**: Watchdog maintains the state of the local node. Supported CBT actions:
+
+  * 'STORE_IPOP_STATE': This CBT is generated by TincanDispatcher when it receives a local_state notification from IPOP-Tincan. No Response CBT is generated.
+
+  * 'QUERY_IPOP_STATE': This CBT is generated when a CM requires the current state of the local node. Response CBT with action 'QUERY_IPOP_STATE_RESP' is sent back to the source CM, with the state of local node in cbt.data.
+
 
 #### Some other possible controller modules
 
